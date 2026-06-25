@@ -1,0 +1,44 @@
+# Secrets / local config
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Conda (in case anyone exports a local env file accidentally)
+*.conda
+
+# Models (auto-downloaded from HuggingFace on first run — see SETUP.md)
+backend/models/
+
+# Runtime data / generated state
+backend/data/
+backend/uploads/
+neo4j_data/
+qdrant_storage/
+storage/
+.qdrant-initialized
+
+# Qdrant standalone binary (use Docker via docker-compose.yml instead; see SETUP.md)
+qdrant.exe
+
+# Node (frontend has its own .gitignore too, kept here as a safety net for nested runs)
+node_modules/
+dist/
+dist-ssr/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code local-only settings
+.claude/settings.local.json

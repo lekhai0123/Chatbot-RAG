@@ -1,0 +1,24 @@
+fastapi==0.136.1
+uvicorn==0.46.0
+python-multipart==0.0.27
+pydantic==2.13.4
+pydantic-settings==2.14.0
+qdrant-client==1.17.1
+FlagEmbedding==1.4.0
+openai==2.35.0
+numpy==2.2.6
+python-dotenv==1.2.2
+pypdf==6.10.2
+pdfplumber==0.11.9
+python-docx==1.2.0
+python-pptx==1.0.2
+huggingface_hub==1.14.0
+neo4j==6.2.0
+httpx==0.28.1
+docling==2.92.0
+easyocr==1.7.2
+transformers==5.8.0
+
+# torch KHONG duoc pin/cai o day vi build phu thuoc CPU hay CUDA cua tung may.
+# Cai torch==2.7.1 truoc theo huong dan trong SETUP.md, roi moi chay:
+#   pip install -r requirements.txt
