@@ -66,7 +66,7 @@ pip install -r backend\requirements.txt
 copy backend\.env.example backend\.env
 ```
 
-Mở `backend\.env` và chỉnh nếu cần (mặc định đã chạy được, xem mục 7 nếu máy yếu/ít VRAM).
+Mở `backend\.env` và chỉnh nếu cần (mặc định đã chạy được, xem mục 9 nếu máy yếu/ít VRAM).
 
 ## 5. Khởi động Qdrant, Neo4j, Gotenberg (Docker)
 
@@ -80,7 +80,7 @@ Kiểm tra cả 3 container đã chạy: `docker compose ps`. Các cổng cần 
 
 ## 6. Cài & chạy LM Studio (LLM)
 
-1. Mở LM Studio, tải 1 model GGUF (ví dụ model nhỏ nếu máy yếu — xem mục 7).
+1. Mở LM Studio, tải 1 model GGUF (ví dụ model nhỏ nếu máy yếu — xem mục 9).
 2. Vào tab **Local Server**, load model đó, Start server ở cổng **1234**.
 3. Copy đúng tên định danh model hiển thị trong LM Studio, dán vào `LMSTUDIO_MODEL` trong `backend\.env`.
 
