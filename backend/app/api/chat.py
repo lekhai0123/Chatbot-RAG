@@ -59,9 +59,13 @@ def _touch_session(conn, session_id: str, title: str | None = None):
 @router.post("")
 def chat(request: ChatRequest):
     from app.services.rag_service import rag_service
+    from app.services.llm_service import LLMUnavailableError
 
     session_id = _get_or_create_session(request.session_id)
-    result = rag_service.chat(question=request.question, top_k=request.top_k)
+    try:
+        result = rag_service.chat(question=request.question, top_k=request.top_k)
+    except LLMUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
     with database.get_conn() as conn:
         row = conn.execute(
@@ -90,7 +94,7 @@ def chat(request: ChatRequest):
 @router.post("/stream")
 def chat_stream(request: ChatRequest):
     from app.services.rag_service import rag_service
-    from app.services.llm_service import llm_service
+    from app.services.llm_service import llm_service, LLMUnavailableError
 
     t_start = time.perf_counter()
     session_id = _get_or_create_session(request.session_id)
@@ -135,12 +139,16 @@ def chat_stream(request: ChatRequest):
 
         tokens = []
         llm_time = 0.0
-        for token, elapsed in llm_service.generate_stream(request.question, context):
-            if elapsed is not None:
-                llm_time = elapsed
-            elif token:
-                tokens.append(token)
-                yield f"data: {json.dumps({'type': 'token', 'content': token}, ensure_ascii=False)}\n\n"
+        try:
+            for token, elapsed in llm_service.generate_stream(request.question, context):
+                if elapsed is not None:
+                    llm_time = elapsed
+                elif token:
+                    tokens.append(token)
+                    yield f"data: {json.dumps({'type': 'token', 'content': token}, ensure_ascii=False)}\n\n"
+        except LLMUnavailableError as e:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)}, ensure_ascii=False)}\n\n"
+            return
 
         total_time = time.perf_counter() - t_start
         print(

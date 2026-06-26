@@ -242,6 +242,9 @@ function ChatPanel() {
             updated[updated.length - 1] = { ...last, metrics: event.metrics, streaming: false };
             return updated;
           });
+        } else if (event.type === "error") {
+          setError(event.message || "LM Studio không phản hồi.");
+          setMessages((prev) => prev.filter((m) => !m.streaming));
         }
       }
 

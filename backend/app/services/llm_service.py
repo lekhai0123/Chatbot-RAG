@@ -2,15 +2,46 @@ import threading
 import time
 import json
 import re
+import httpx
+import openai
 from openai import OpenAI
 from app.config import settings
+
+
+class LLMUnavailableError(Exception):
+    """Raised when LM Studio is unreachable or misconfigured.
+    Message is plain Vietnamese, safe to show directly to the user."""
+    pass
+
+
+def _wrap_llm_call(fn):
+    """Translate low-level OpenAI SDK errors (from calling LM Studio) into a
+    clear, actionable message — instead of a raw connection traceback."""
+    try:
+        return fn()
+    except openai.APIConnectionError:
+        raise LLMUnavailableError(
+            "Không thể kết nối tới LM Studio (http://localhost:1234). "
+            "Kiểm tra LM Studio đã mở, đã load model và đã bấm Start Server chưa."
+        )
+    except (openai.NotFoundError, openai.BadRequestError) as e:
+        raise LLMUnavailableError(
+            f"LM Studio không nhận model '{settings.lmstudio_model}'. "
+            f"Kiểm tra tên model đang load trong LM Studio có khớp với LMSTUDIO_MODEL trong file .env không. "
+            f"(Chi tiết: {e})"
+        )
 
 
 class LLMService:
     def __init__(self):
         self.client = OpenAI(
             base_url=settings.lmstudio_base_url,
-            api_key=settings.lmstudio_api_key
+            api_key=settings.lmstudio_api_key,
+            # Fail fast if LM Studio isn't reachable (connect=5s) instead of the SDK's
+            # default ~10min timeout; read=120s stays generous for slow/CPU generation.
+            # max_retries=0 — retrying a refused local connection only adds delay, no benefit.
+            timeout=httpx.Timeout(connect=5.0, read=120.0, write=10.0, pool=5.0),
+            max_retries=0,
         )
         # Serialize all LLM calls: local models (LM Studio) process one request
         # at a time anyway. Without this lock, concurrent background graph extractions
@@ -41,12 +72,12 @@ class LLMService:
     def generate(self, question: str, context: str) -> tuple[str, float]:
         start_time = time.perf_counter()
         with self._lock:
-            response = self.client.chat.completions.create(
+            response = _wrap_llm_call(lambda: self.client.chat.completions.create(
                 model=settings.lmstudio_model,
                 messages=self._chat_messages(question, context),
                 temperature=0.0,
                 max_tokens=1024
-            )
+            ))
         elapsed_time = time.perf_counter() - start_time
         answer = response.choices[0].message.content
         print(f"[LLM] generation_time={elapsed_time:.2f}s", flush=True)
@@ -55,16 +86,18 @@ class LLMService:
     def generate_stream(self, question: str, context: str):
         """Yield (token: str, elapsed: float|None).
         Each token chunk has elapsed=None; the final sentinel has token='' and elapsed=total_sec.
+        Raises LLMUnavailableError immediately if LM Studio is unreachable or
+        misconfigured — before any token is yielded.
         """
         start_time = time.perf_counter()
         with self._lock:
-            response = self.client.chat.completions.create(
+            response = _wrap_llm_call(lambda: self.client.chat.completions.create(
                 model=settings.lmstudio_model,
                 messages=self._chat_messages(question, context),
                 temperature=0.0,
                 max_tokens=1024,
                 stream=True
-            )
+            ))
             for chunk in response:
                 delta = chunk.choices[0].delta.content
                 if delta:

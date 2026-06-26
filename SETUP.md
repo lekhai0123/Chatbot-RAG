@@ -29,7 +29,7 @@ Nếu lệnh nào báo "không tìm thấy" / "not recognized" — phần mềm 
 ## 2. Clone repo
 
 ```powershell
-git clone <URL-repo-cua-ban>
+git clone https://github.com/lekhai0123/Chatbot-RAG.git
 cd DEMO
 ```
 
@@ -42,17 +42,23 @@ conda activate rag
 
 ### 3.1. Cài torch TRƯỚC (tuỳ máy có GPU NVIDIA hay không)
 
-`torch` không nằm trong `requirements.txt` vì bản cài phụ thuộc máy có GPU (CUDA) hay không — phải tự chọn đúng lệnh:
+`torch` không nằm trong `requirements.txt` vì bản cài phụ thuộc máy có GPU (CUDA) hay không — phải tự chọn đúng lệnh.
+
 
 - **Máy không có GPU NVIDIA hoặc không cần dùng GPU**:
   ```powershell
-  pip install torch==2.7.1
+  pip install torch==2.7.1 torchvision==0.22.1
   ```
 - **Máy có GPU NVIDIA, muốn dùng CUDA** (để reranker chạy nhanh hơn):
   ```powershell
-  pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
+  pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
   ```
   Kiểm tra GPU có nhận CUDA không: `nvidia-smi` (nếu lệnh này lỗi, máy không có driver GPU NVIDIA → dùng bản CPU ở trên).
+
+Sau khi cài, kiểm tra `torch` và `torchvision` đã cùng build (cùng có hậu tố `+cu118` hoặc cùng không có):
+```powershell
+pip show torch torchvision
+```
 
 ### 3.2. Cài các package còn lại
 
