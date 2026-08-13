@@ -19,15 +19,11 @@ Hệ thống cho phép nhân viên y tế đặt câu hỏi bằng ngôn ngữ t
 
 ## 🏗️ Kiến trúc hệ thống
 
-![Kiến trúc hệ thống](diagram/1.png)
+![Kiến trúc hệ thống](diagram/system_design.png)
 
-### Luồng Ingest
+### RAG Pipeline
 
-![Luồng Ingest](diagram/2.png)
-
-### Luồng Retrieve & Chat
-
-![Luồng Retrieve & Chat](diagram/3.png)
+![RAG Pipeline](diagram/architecture.png)
 
 ---
 
